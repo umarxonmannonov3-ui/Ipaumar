@@ -244,4 +244,81 @@ struct ContentView: View {
                                     : Color.white.opacity(0.05)
                                 )
                                 .cornerRadius(12)
+                                                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(dns.selectedServer == server ? Color.cyan : Color.white.opacity(0.1), lineWidth: 1.2)
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(dns.isWorking || dns.isConfigured)
+                        }
+                    }
+                    .padding(16)
+                    .background(Color.white.opacity(0.04))
+                    .cornerRadius(18)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 18)
+                            .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                    )
+
+                    VStack(spacing: 8) {
+                        Image(systemName: dns.isConfigured ? "checkmark.shield.fill" : "shield.lefthalf.filled")
+                            .font(.system(size: 32))
+                            .foregroundColor(dns.isConfigured ? .green : .orange)
+                        Text(dns.status)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(.white)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(.horizontal, 10)
+
+                    Button {
+                        if dns.isConfigured {
+                            dns.disconnect()
+                        } else {
+                            dns.connect()
+                        }
+                    } label: {
+                        HStack {
+                            if dns.isWorking {
+                                ProgressView().tint(.black)
+                            }
+                            Text(dns.isConfigured ? "DNS NI O‘CHIRISH" : "ULANISH (CONNECT)")
+                                .fontWeight(.black)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(dns.isConfigured ? Color.orange : Color.cyan)
+                        .foregroundColor(.black)
+                        .cornerRadius(14)
+                        .shadow(color: (dns.isConfigured ? Color.orange : Color.cyan).opacity(0.45), radius: 12)
+                    }
+                    .disabled(dns.isWorking)
+
+                    Button("HOLATNI YANGILASH") {
+                        dns.refreshStatus()
+                    }
+                    .font(.caption.weight(.bold))
+                    .foregroundColor(.cyan)
+                    .disabled(dns.isWorking)
+
+                    Text("Encrypted DNS over HTTPS • Tizim bo‘ylab himoya")
+                        .font(.caption2)
+                        .foregroundColor(.white.opacity(0.45))
+                        .multilineTextAlignment(.center)
+                        .padding(.bottom, 10)
+                }
+                .padding()
+            }
+        }
+        .preferredColorScheme(.dark)
+        .onAppear { dns.refreshStatus() }
+        .alert(dns.alertTitle, isPresented: $dns.showingAlert) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(dns.alertMessage)
+        }
+    }
+}
+
                               
