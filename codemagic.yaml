@@ -10,24 +10,14 @@ workflows:
           set -e
           mkdir -p src
           ARCHIVE=$(find . -maxdepth 1 -name "*.gz" | head -n 1)
-          echo "Arxiv topildi: $ARCHIVE"
           unzip -o "$ARCHIVE" -d src || tar -xzf "$ARCHIVE" -C src
           PROJ_PATH=$(find src -name "UMARxxeDNS.xcodeproj" | head -n 1)
-          echo "Topilgan loyiha: $PROJ_PATH"
           PROJ_DIR=$(dirname "$PROJ_PATH")
+          cp ContentView.swift "$PROJ_DIR/UMARxxeDNS/ContentView.swift"
           cd "$PROJ_DIR"
-          xcodebuild archive \
-            -project UMARxxeDNS.xcodeproj \
-            -scheme UMARxxeDNS \
-            -configuration Release \
-            -sdk iphoneos \
-            -archivePath "$CM_BUILD_DIR/UMARxxeDNS.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+          xcodebuild archive -project UMARxxeDNS.xcodeproj -scheme UMARxxeDNS -configuration Release -sdk iphoneos -archivePath "$CM_BUILD_DIR/UMARxxeDNS.xcarchive" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           mkdir -p "$CM_BUILD_DIR/Payload"
           cp -r "$CM_BUILD_DIR/UMARxxeDNS.xcarchive/Products/Applications/UMARxxeDNS.app" "$CM_BUILD_DIR/Payload/"
-          ls -lh "$CM_BUILD_DIR/Payload/UMARxxeDNS.app"
           cd "$CM_BUILD_DIR"
           zip -r UMAR_VIP_DNS.ipa Payload
     artifacts:
