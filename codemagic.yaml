@@ -7,9 +7,11 @@ workflows:
     scripts:
       - name: Extract and Build Unsigned IPA
         script: |
-          mkdir -p extracted
-          unzip -o *.gz -d extracted || tar -xzf *.gz -C extracted
-          cd extracted/UMARxxe.source.tar.gz 2>/dev/null || cd extracted
+          mkdir -p src
+          unzip -o *.gz -d src || tar -xzf *.gz -C src
+          PROJ_PATH=$(find src -name "UMARxxeDNS.xcodeproj" | head -n 1)
+          PROJ_DIR=$(dirname "$PROJ_PATH")
+          cd "$PROJ_DIR"
           xcodebuild build \
             -project UMARxxeDNS.xcodeproj \
             -scheme UMARxxeDNS \
@@ -24,4 +26,3 @@ workflows:
           zip -r $CM_BUILD_DIR/UMAR_VIP_DNS.ipa Payload
     artifacts:
       - UMAR_VIP_DNS.ipa
-      
