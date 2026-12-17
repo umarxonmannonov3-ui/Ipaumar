@@ -165,14 +165,13 @@ struct ContentView: View {
                 endPoint: .bottom
             )
             .ignoresSafeArea()
-
             if let uiImage = logoImage {
                 Image(uiImage: uiImage)
                     .resizable()
-                    .scaledToFill()
-                    .opacity(0.22)
-                    .blur(radius: 2)
-                    .ignoresSafeArea()
+                    .scaledToFit()
+                    .frame(maxWidth: 420)
+                    .opacity(0.16)
+                    .blur(radius: 1.5)
             }
 
             RadialGradient(
@@ -224,7 +223,7 @@ struct ContentView: View {
                             if let uiImage = logoImage {
                                 Image(uiImage: uiImage)
                                     .resizable()
-                                    .scaledToFill()
+                                    .scaledToFit()
                             } else {
                                 Image(systemName: "shield.checkered")
                                     .resizable()
