@@ -188,7 +188,7 @@ struct ContentView: View {
                     HStack {
                         Spacer()
                         Button {
-                            if let url = URL(string: "https://t.me") {
+                            if let url = URL(string: "https://t.meUMARxxeorg") {
                                 openURL(url)
                             }
                         } label: {
