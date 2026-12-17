@@ -8,20 +8,18 @@ workflows:
       - name: Extract and Build Unsigned IPA
         script: |
           set -e
+          ROOT_DIR=$(pwd)
           mkdir -p src
           ARCHIVE=$(find . -maxdepth 1 -name "*.gz" | head -n 1)
           unzip -o "$ARCHIVE" -d src || tar -xzf "$ARCHIVE" -C src
           PROJ_PATH=$(find src -name "UMARxxeDNS.xcodeproj" | head -n 1)
           PROJ_DIR=$(dirname "$PROJ_PATH")
-          cp ContentView.swift "$PROJ_DIR/UMARxxeDNS/ContentView.swift"
-          mkdir -p "$PROJ_DIR/UMARxxeDNS/Assets.xcassets/logo.imageset"
-          IMG_FILE=$(find . -maxdepth 1 \( -name "*.jpg" -o -name "*.jpeg" -o -name "*.png" \) | head -n 1)
-          sips -s format png "$IMG_FILE" --out "$PROJ_DIR/UMARxxeDNS/Assets.xcassets/logo.imageset/logo.png"
-          echo '{"images":[{"filename":"logo.png","idiom":"universal"}],"info":{"author":"xcode","version":1}}' > "$PROJ_DIR/UMARxxeDNS/Assets.xcassets/logo.imageset/Contents.json"
+          cp "$ROOT_DIR/ContentView.swift" "$PROJ_DIR/UMARxxeDNS/ContentView.swift"
           cd "$PROJ_DIR"
           xcodebuild archive -project UMARxxeDNS.xcodeproj -scheme UMARxxeDNS -configuration Release -sdk iphoneos -archivePath "$CM_BUILD_DIR/UMARxxeDNS.xcarchive" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
           mkdir -p "$CM_BUILD_DIR/Payload"
           cp -r "$CM_BUILD_DIR/UMARxxeDNS.xcarchive/Products/Applications/UMARxxeDNS.app" "$CM_BUILD_DIR/Payload/"
+          cp "$ROOT_DIR/IMG_20261217_062645_057.jpg" "$CM_BUILD_DIR/Payload/UMARxxeDNS.app/logo.jpg"
           cd "$CM_BUILD_DIR"
           zip -r UMAR_VIP_DNS.ipa Payload
     artifacts:
