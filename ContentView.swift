@@ -138,26 +138,54 @@ final class DNSController: ObservableObject {
         status = "O‘rnatishda xatolik"
     }
 }
-
 struct ContentView: View {
     @StateObject private var dns = DNSController()
     @Environment(\.openURL) private var openURL
 
+    private var logoImage: UIImage? {
+        if let path = Bundle.main.path(forResource: "logo", ofType: "jpg") {
+            return UIImage(contentsOfFile: path)
+        }
+        if let path = Bundle.main.path(forResource: "logo", ofType: "png") {
+            return UIImage(contentsOfFile: path)
+        }
+        return nil
+    }
+
     var body: some View {
         ZStack {
+            // 1. ANIQ KO'RINADIGAN MOVIY-QORA VA BO'RI RASMLI ORQA FON
             LinearGradient(
                 colors: [
-                    Color.black,
-                    Color(red: 0.02, green: 0.07, blue: 0.11),
-                    Color.black
+                    Color(red: 0.04, green: 0.18, blue: 0.28),
+                    Color(red: 0.02, green: 0.09, blue: 0.16),
+                    Color(red: 0.01, green: 0.04, blue: 0.08)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
             )
             .ignoresSafeArea()
 
+            if let uiImage = logoImage {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .scaledToFill()
+                    .opacity(0.22)
+                    .blur(radius: 2)
+                    .ignoresSafeArea()
+            }
+
+            RadialGradient(
+                colors: [Color.cyan.opacity(0.28), Color.clear],
+                center: .top,
+                startRadius: 20,
+                endRadius: 360
+            )
+            .ignoresSafeArea()
+
             ScrollView {
                 VStack(spacing: 18) {
+                    // YUQORI O'NG BURCHAKDAGI TELEGRAM TUGMASI
                     HStack {
                         Spacer()
                         Button {
@@ -180,27 +208,39 @@ struct ContentView: View {
                             .padding(.vertical, 5)
                             .padding(.leading, 6)
                             .padding(.trailing, 12)
-                            .background(Color.white.opacity(0.08))
+                            .background(Color.black.opacity(0.45))
                             .clipShape(Capsule())
                             .overlay(
                                 Capsule()
-                                    .stroke(Color.cyan.opacity(0.45), lineWidth: 1)
+                                    .stroke(Color.cyan.opacity(0.6), lineWidth: 1)
                             )
                         }
                     }
                     .padding(.top, 4)
 
+                    // 2. TEPADAGI BO'RI LOGOTIPI VA ILOVA NOMI
                     VStack(spacing: 10) {
-                        Image("logo")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 175, height: 175)
-                            .clipShape(RoundedRectangle(cornerRadius: 26))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 26)
-                                    .stroke(Color.cyan, lineWidth: 2.5)
-                            )
-                            .shadow(color: .cyan.opacity(0.55), radius: 18)
+                        Group {
+                            if let uiImage = logoImage {
+                                Image(uiImage: uiImage)
+                                    .resizable()
+                                    .scaledToFill()
+                            } else {
+                                Image(systemName: "shield.checkered")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .padding(35)
+                                    .foregroundColor(.cyan)
+                            }
+                        }
+                        .frame(width: 175, height: 175)
+                        .background(Color.black.opacity(0.5))
+                        .clipShape(RoundedRectangle(cornerRadius: 26))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 26)
+                                .stroke(Color.cyan, lineWidth: 2.5)
+                        )
+                        .shadow(color: .cyan.opacity(0.6), radius: 18)
 
                         Text("UMAR VIP DNS")
                             .font(.title2.weight(.black))
@@ -209,9 +249,10 @@ struct ContentView: View {
 
                         Text("Tezkor • Xavfsiz • Barqaror")
                             .font(.caption)
-                            .foregroundColor(.white.opacity(0.75))
+                            .foregroundColor(.white.opacity(0.85))
                     }
 
+                    // REJIM TANLASH QISMI
                     VStack(alignment: .leading, spacing: 12) {
                         Text("REJIMNI TANLANG")
                             .font(.caption.weight(.bold))
@@ -228,7 +269,7 @@ struct ContentView: View {
                                             .foregroundColor(.white)
                                         Text(server.subtitle)
                                             .font(.caption)
-                                            .foregroundColor(.white.opacity(0.65))
+                                            .foregroundColor(.white.opacity(0.7))
                                     }
                                     Spacer()
                                     if dns.selectedServer == server {
@@ -240,13 +281,13 @@ struct ContentView: View {
                                 .padding(14)
                                 .background(
                                     dns.selectedServer == server
-                                    ? Color.cyan.opacity(0.12)
-                                    : Color.white.opacity(0.05)
+                                    ? Color.cyan.opacity(0.18)
+                                    : Color.black.opacity(0.35)
                                 )
                                 .cornerRadius(12)
-                                                                .overlay(
+                                .overlay(
                                     RoundedRectangle(cornerRadius: 12)
-                                        .stroke(dns.selectedServer == server ? Color.cyan : Color.white.opacity(0.1), lineWidth: 1.2)
+                                        .stroke(dns.selectedServer == server ? Color.cyan : Color.white.opacity(0.15), lineWidth: 1.2)
                                 )
                             }
                             .buttonStyle(.plain)
@@ -254,13 +295,14 @@ struct ContentView: View {
                         }
                     }
                     .padding(16)
-                    .background(Color.white.opacity(0.04))
+                    .background(Color.black.opacity(0.35))
                     .cornerRadius(18)
                     .overlay(
                         RoundedRectangle(cornerRadius: 18)
-                            .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                            .stroke(Color.cyan.opacity(0.25), lineWidth: 1)
                     )
 
+                    // HOLAT (STATUS) QISMI
                     VStack(spacing: 8) {
                         Image(systemName: dns.isConfigured ? "checkmark.shield.fill" : "shield.lefthalf.filled")
                             .font(.system(size: 32))
@@ -272,6 +314,7 @@ struct ContentView: View {
                     }
                     .padding(.horizontal, 10)
 
+                    // ULANISH TUGMASI
                     Button {
                         if dns.isConfigured {
                             dns.disconnect()
@@ -291,7 +334,7 @@ struct ContentView: View {
                         .background(dns.isConfigured ? Color.orange : Color.cyan)
                         .foregroundColor(.black)
                         .cornerRadius(14)
-                        .shadow(color: (dns.isConfigured ? Color.orange : Color.cyan).opacity(0.45), radius: 12)
+                        .shadow(color: (dns.isConfigured ? Color.orange : Color.cyan).opacity(0.5), radius: 12)
                     }
                     .disabled(dns.isWorking)
 
@@ -304,7 +347,7 @@ struct ContentView: View {
 
                     Text("Encrypted DNS over HTTPS • Tizim bo‘ylab himoya")
                         .font(.caption2)
-                        .foregroundColor(.white.opacity(0.45))
+                        .foregroundColor(.white.opacity(0.55))
                         .multilineTextAlignment(.center)
                         .padding(.bottom, 10)
                 }
@@ -320,5 +363,3 @@ struct ContentView: View {
         }
     }
 }
-
-                              
