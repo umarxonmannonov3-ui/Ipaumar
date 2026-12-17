@@ -7,22 +7,27 @@ workflows:
     scripts:
       - name: Extract and Build Unsigned IPA
         script: |
+          set -e
           mkdir -p src
           unzip -o *.gz -d src || tar -xzf *.gz -C src
           PROJ_PATH=$(find src -name "UMARxxeDNS.xcodeproj" | head -n 1)
+          echo "Topilgan loyiha: $PROJ_PATH"
           PROJ_DIR=$(dirname "$PROJ_PATH")
           cd "$PROJ_DIR"
-          xcodebuild build \
+          xcodebuild archive \
             -project UMARxxeDNS.xcodeproj \
             -scheme UMARxxeDNS \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build \
+            -archivePath "$CM_BUILD_DIR/UMARxxeDNS.xcarchive" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
-          mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/UMARxxeDNS.app Payload/
-          zip -r $CM_BUILD_DIR/UMAR_VIP_DNS.ipa Payload
+          mkdir -p "$CM_BUILD_DIR/Payload"
+          cp -r "$CM_BUILD_DIR/UMARxxeDNS.xcarchive/Products/Applications/UMARxxeDNS.app" "$CM_BUILD_DIR/Payload/"
+          ls -la "$CM_BUILD_DIR/Payload/UMARxxeDNS.app"
+          cd "$CM_BUILD_DIR"
+          zip -r UMAR_VIP_DNS.ipa Payload
     artifacts:
       - UMAR_VIP_DNS.ipa
+      
